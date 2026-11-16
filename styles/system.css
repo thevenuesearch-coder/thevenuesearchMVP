@@ -1,0 +1,192 @@
+/* =====================================================================
+   VenueSearch design system v3 -- shared primitives and site chrome
+   Reads only --ds-* tokens (styles/tokens.css). Loaded after the older
+   stylesheets so it wins without !important.
+   Contents: focus, buttons, header, footer, 3D tilt.
+   ===================================================================== */
+
+/* ---------- Focus: one visible ring everywhere ---------- */
+:where(a, button, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ds-cyan);
+  outline-offset: 3px;
+}
+
+/* ---------- Buttons ---------- */
+.primaryBtn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ds-grad);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform var(--ds-base) var(--ds-ease), box-shadow var(--ds-base) var(--ds-ease);
+}
+/* a single light sweep on hover, clipped to the button */
+.primaryBtn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform var(--ds-slow) var(--ds-ease);
+}
+.primaryBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(37, 99, 235, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.primaryBtn:hover::before {
+  transform: translateX(120%);
+}
+.primaryBtn:active {
+  transform: translateY(0);
+}
+
+/* ---------- Header ---------- */
+.nav {
+  background: linear-gradient(rgba(5, 14, 31, 0.88), rgba(5, 14, 31, 0));
+  transition: background var(--ds-base) ease, box-shadow var(--ds-base) ease, padding var(--ds-base) var(--ds-ease);
+}
+.nav.scrolled {
+  padding-block: 11px;
+  background: var(--ds-glass-bg);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: 0 1px 0 var(--ds-stroke), var(--ds-shadow-1);
+}
+.nav .brand b {
+  color: var(--ds-cyan);
+}
+.nav nav a {
+  color: var(--ds-text);
+  opacity: 0.78;
+  transition: opacity var(--ds-fast) ease;
+}
+.nav nav a:after {
+  background: var(--ds-grad);
+  height: 2px;
+  border-radius: 2px;
+}
+.nav .primaryBtn {
+  background: var(--ds-grad);
+}
+.nav .outlineBtn {
+  border-color: var(--ds-stroke-strong);
+  background: var(--ds-surface);
+  transition: background var(--ds-fast) ease, border-color var(--ds-fast) ease;
+}
+.nav .outlineBtn:hover {
+  background: var(--ds-surface-hover);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.navToggle {
+  border-color: var(--ds-stroke-strong);
+  background: var(--ds-surface);
+}
+@media (max-width: 900px) {
+  .mobileNav {
+    background: rgba(5, 14, 31, 0.97);
+    border-bottom: 1px solid var(--ds-stroke);
+  }
+  .mobileNav a {
+    font-family: var(--ds-font-display);
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    padding: 14px 0;
+    border-bottom-color: var(--ds-stroke);
+  }
+  .mobileNav .primaryBtn {
+    font-family: var(--ds-font-body);
+    letter-spacing: 0;
+    min-height: 52px;
+  }
+}
+
+/* ---------- Footer ---------- */
+.vsFooter {
+  position: relative;
+  background:
+    radial-gradient(900px 420px at 12% 0, rgba(37, 99, 235, 0.16), transparent 62%),
+    linear-gradient(180deg, var(--ds-bg-1), var(--ds-bg-0));
+  color: var(--ds-text);
+}
+/* hairline that fades at both ends instead of a full-width rule */
+.vsFooter::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ds-stroke-strong) 20%, var(--ds-stroke-strong) 80%, transparent);
+}
+.vsFooter .footerTop {
+  max-width: calc(var(--ds-max) + 2 * var(--ds-gutter));
+  margin-inline: auto;
+  border-top: 0;
+  padding: clamp(64px, 8vw, 104px) var(--ds-gutter) clamp(44px, 5vw, 64px);
+}
+.vsFooter .footBrand h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  max-width: 340px;
+}
+.vsFooter b {
+  color: var(--ds-text-3);
+  font-weight: 600;
+}
+.vsFooter .footerTop a,
+.vsFooter .footerTop p,
+.vsFooter .footerTop span {
+  color: var(--ds-text-2);
+}
+.vsFooter .footerTop nav a {
+  width: fit-content;
+  background: linear-gradient(var(--ds-cyan), var(--ds-cyan)) 0 100% / 0 1px no-repeat;
+  transition: color var(--ds-fast) ease, background-size var(--ds-base) var(--ds-ease);
+}
+.vsFooter .footerTop nav a:hover {
+  color: #fff;
+  background-size: 100% 1px;
+}
+.vsFooter .footerBottom {
+  max-width: calc(var(--ds-max) + 2 * var(--ds-gutter));
+  margin-inline: auto;
+  background: transparent;
+  border-top: 1px solid var(--ds-stroke);
+  color: var(--ds-text-3);
+  padding: 22px var(--ds-gutter);
+}
+.vsFooter .backTop {
+  color: var(--ds-cyan);
+}
+
+/* ---------- 3D tilt (driven by components/fx/DepthTilt.tsx) ---------- */
+[data-tilt] {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--ds-slow) var(--ds-ease), box-shadow var(--ds-base) ease, border-color var(--ds-base) ease;
+}
+/* while the pointer is on the card, follow it closely */
+[data-tilt][data-tilt-on] {
+  transition: transform 110ms linear, box-shadow var(--ds-base) ease, border-color var(--ds-base) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none;
+    transition: none;
+  }
+  .primaryBtn,
+  .primaryBtn::before {
+    transition: none;
+  }
+}
+
+/* The mobile menu is a fixed sheet inside the header. Keep the logo and
+   the menu button above it, so the menu can always be closed by touch. */
+@media (max-width: 900px) {
+  .nav .brand,
+  .nav .navActions {
+    position: relative;
+    z-index: 51;
+  }
+}

@@ -1,0 +1,94 @@
+/* =====================================================================
+   VenueSearch design system v3 -- tokens
+   One source of truth for colour, type, space, radius, elevation, glass
+   and motion. Additive: every token is new (--ds-*). The older tokens
+   (--vs-*, --ink, --paper ...) keep working and are retired screen by
+   screen as each screen moves to this system.
+
+   Foundation: deep navy canvas, white typography, azure-to-cyan accent,
+   and a small amount of champagne for hospitality warmth.
+   ===================================================================== */
+:root {
+  /* ---- Colour: canvas ---- */
+  --ds-bg-0: #050e1f; /* page canvas, deepest */
+  --ds-bg-1: #081629; /* alternate section */
+  --ds-bg-2: #0c1f3d; /* raised, solid */
+  --ds-bg-3: #122a50; /* highest solid surface (menus, popovers) */
+
+  /* ---- Colour: glass surfaces (always over a --ds-bg-* canvas) ---- */
+  --ds-surface: rgba(255, 255, 255, 0.045);
+  --ds-surface-2: rgba(255, 255, 255, 0.075);
+  --ds-surface-hover: rgba(255, 255, 255, 0.1);
+  --ds-stroke: rgba(170, 200, 255, 0.14);
+  --ds-stroke-strong: rgba(170, 200, 255, 0.28);
+
+  /* ---- Colour: text (all pass 4.5:1 on --ds-bg-0 and --ds-bg-1) ---- */
+  --ds-text: #f3f6fb;
+  --ds-text-2: #b4c2da;
+  --ds-text-3: #8a9cba;
+
+  /* ---- Colour: accent ---- */
+  --ds-azure: #3b82f6;
+  --ds-azure-deep: #2563eb;
+  --ds-cyan: #2dd4f0;
+  --ds-champagne: #d8bc8a;
+  --ds-grad: linear-gradient(100deg, #2563eb 0%, #22c1e6 100%);
+  --ds-grad-text: linear-gradient(100deg, #7fb2ff 0%, #2dd4f0 100%);
+
+  /* ---- Colour: status ---- */
+  --ds-success: #34d399;
+  --ds-warning: #fbbf24;
+  --ds-danger: #f87171;
+
+  /* ---- Type ---- */
+  --ds-font-display: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  --ds-font-body: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --ds-fs-xs: 12px;
+  --ds-fs-sm: 14px;
+  --ds-fs-md: 16px;
+  --ds-fs-lg: 18px;
+  --ds-fs-h3: clamp(22px, 2.2vw, 30px);
+  --ds-fs-h2: clamp(36px, 5.2vw, 76px);
+  --ds-fs-h1: clamp(44px, 6.4vw, 96px);
+  --ds-lh-tight: 1.02;
+  --ds-lh-body: 1.65;
+
+  /* ---- Space (4px base) ---- */
+  --ds-1: 4px;
+  --ds-2: 8px;
+  --ds-3: 12px;
+  --ds-4: 16px;
+  --ds-5: 24px;
+  --ds-6: 32px;
+  --ds-7: 48px;
+  --ds-8: 64px;
+  --ds-9: 96px;
+  --ds-gutter: clamp(20px, 5vw, 72px);
+  --ds-section: clamp(72px, 10vw, 148px);
+  --ds-max: 1360px;
+
+  /* ---- Radius: bigger surface, bigger radius ---- */
+  --ds-r-sm: 10px; /* inputs, chips */
+  --ds-r-md: 16px; /* small cards, menus */
+  --ds-r-lg: 24px; /* cards, media */
+  --ds-r-xl: 32px; /* panels, docks */
+  --ds-r-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --ds-shadow-1: 0 8px 24px rgba(1, 6, 18, 0.35);
+  --ds-shadow-2: 0 24px 60px rgba(1, 6, 18, 0.5);
+  --ds-shadow-3: 0 44px 110px rgba(1, 6, 18, 0.62);
+  --ds-glow: 0 0 0 1px rgba(45, 212, 240, 0.35), 0 18px 50px rgba(37, 99, 235, 0.35);
+
+  /* ---- Glass ---- */
+  --ds-glass-bg: rgba(10, 27, 54, 0.58);
+  --ds-glass-blur: saturate(140%) blur(18px);
+
+  /* ---- Motion ---- */
+  --ds-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ds-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ds-fast: 180ms;
+  --ds-base: 320ms;
+  --ds-slow: 700ms;
+  --ds-cine: 1200ms;
+}

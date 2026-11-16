@@ -139,11 +139,6 @@ export function HeroCollage({ venues }: { venues: CollageVenue[] }) {
   return (
     <LazyMotion features={domAnimation}>
       <div className="heroCollage" ref={rootRef} aria-label="Featured venues">
-        <p className="tagline" aria-hidden="true">
-          Extraordinary venues.
-          <br />
-          Unforgettable celebrations.
-        </p>
         {shots.map((v, i) => (
           <Shot key={v.id} venue={v} i={i} sx={sx} sy={sy} />
         ))}

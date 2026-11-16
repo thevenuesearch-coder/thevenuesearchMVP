@@ -561,7 +561,7 @@ export function VenueCard({
   }
 
   return (
-    <article className="venueCard">
+    <article className="venueCard" data-tilt>
 
       <div className="venueImg">
 

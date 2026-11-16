@@ -199,3 +199,54 @@
     transition: none;
   }
 }
+
+/* ---- Design system v3: dark canvas on the home page ------------------- */
+:global(.homeV3) .title {
+  color: var(--ds-text);
+  letter-spacing: -0.03em;
+}
+
+:global(.homeV3) .lead,
+:global(.homeV3) .step span:last-child {
+  color: var(--ds-text-2);
+}
+
+:global(.homeV3) .step {
+  border-color: var(--ds-stroke);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
+}
+
+:global(.homeV3) .step strong {
+  color: var(--ds-text);
+}
+
+:global(.homeV3) .stepNum {
+  border: 1px solid var(--ds-stroke-strong);
+  background: var(--ds-surface-2);
+  color: var(--ds-cyan);
+}
+
+:global(.homeV3) .cat,
+:global(.homeV3) .catFirst {
+  border-color: var(--ds-stroke);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+}
+
+:global(.homeV3) .cat:hover,
+:global(.homeV3) .catFirst:hover {
+  border-color: var(--ds-stroke-strong);
+  background: var(--ds-surface-hover);
+}
+
+:global(.homeV3) .catFirst {
+  border-color: transparent;
+  background: var(--ds-grad);
+  box-shadow: 0 14px 34px rgba(37, 99, 235, 0.34);
+}
+
+:global(.homeV3) .catFirst:hover {
+  border-color: transparent;
+  background: var(--ds-grad);
+}

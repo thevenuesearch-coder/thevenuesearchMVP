@@ -18,6 +18,8 @@ import { Marquee } from '../components/home/Marquee';
 import { SectionHead } from '../components/home/SectionHead';
 import { MotionRoot } from '../components/collections/MotionRoot';
 import { Reveal } from '../components/collections/Reveal';
+import { HeroSceneLoader } from '../components/fx/HeroSceneLoader';
+import { DepthTilt } from '../components/fx/DepthTilt';
 import { imgProps, optimizedUrl, isOptimizable } from '../lib/image';
 
 export const metadata: Metadata = pageMetadata({
@@ -56,13 +58,17 @@ export default async function Home() {
   const featuredVenues = preferredFeatured.length === 3 ? preferredFeatured : venues.filter((venue) => !['T-Hub', 'Ramoji Film City Hyderabad', 'Taj Rishikesh Resort & Spa'].includes(venue.name)).slice(0, 3);
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="homeV3">
+      <DepthTilt />
       <MotionRoot>
       {/* =====================================================
           HERO
       ===================================================== */}
 
       <section className="heroV2">
+        {/* Depth-of-field light field (WebGL). Desktop only, lazy, decorative. */}
+        <HeroSceneLoader />
+        <div className="heroHorizon" aria-hidden="true" />
         <div className="heroV2Inner">
           <HeroSearchBox
             venues={venues.map(({ id, name, destination, state }) => ({
