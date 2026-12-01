@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
   type MotionValue,
-} from 'framer-motion';
+} from 'framer-motion'; 
 import { useEffect, useRef } from 'react';
 import { imgProps } from '../../lib/image';
 
