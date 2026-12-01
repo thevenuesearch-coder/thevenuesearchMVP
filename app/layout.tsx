@@ -1,5 +1,6 @@
 import '../styles/globals.css';
 import '../styles/redesign.css';
+import '../styles/premium.css';
 import type { Metadata } from 'next';
 import { DM_Sans, Playfair_Display } from 'next/font/google';
 import { Header } from '../components/Header';

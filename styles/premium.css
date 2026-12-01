@@ -1,0 +1,117 @@
+/* =====================================================================
+   VenueSearch premium layer (loaded after redesign.css)
+   Phase 1: shared design tokens + utilities.
+   Phase 2: homepage 3D atmosphere and tilt cards.
+   Additive only. Nothing here restyles an existing selector except the
+   rules explicitly noted, so locked sections keep their current look.
+   ===================================================================== */
+
+:root{
+  /* Motion */
+  --vs-ease:cubic-bezier(.2,.8,.2,1);
+  --vs-ease-out:cubic-bezier(.16,1,.3,1);
+  --vs-dur-fast:.18s;
+  --vs-dur:.32s;
+  --vs-dur-slow:.6s;
+
+  /* Radii */
+  --vs-r-sm:10px;
+  --vs-r-md:16px;
+  --vs-r-lg:22px;
+  --vs-r-xl:30px;
+
+  /* Elevation (navy-tinted so shadows never look grey on the blue UI) */
+  --vs-shadow-sm:0 6px 18px rgba(7,27,53,.10);
+  --vs-shadow-md:0 18px 44px rgba(7,27,53,.14);
+  --vs-shadow-lg:0 30px 70px rgba(2,10,28,.32);
+  --vs-glow:0 0 40px rgba(32,196,232,.22);
+
+  /* Glass surfaces */
+  --vs-glass-dark:rgba(11,37,69,.58);
+  --vs-glass-light:rgba(255,255,255,.72);
+  --vs-glass-edge:rgba(255,255,255,.14);
+  --vs-gold-soft:rgba(198,166,107,.55);
+}
+
+/* Glass surface utilities, for use in later phases (filters, booking
+   summary, modals). Blur is kept modest: it is the costly part on mobile. */
+.vsGlass{
+  background:var(--vs-glass-dark);
+  border:1px solid var(--vs-glass-edge);
+  border-radius:var(--vs-r-lg);
+  box-shadow:var(--vs-shadow-lg),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  backdrop-filter:blur(14px) saturate(1.2);
+  color:#fff;
+}
+.vsGlassLight{
+  background:var(--vs-glass-light);
+  border:1px solid rgba(7,27,53,.08);
+  border-radius:var(--vs-r-lg);
+  box-shadow:var(--vs-shadow-md);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  backdrop-filter:blur(14px) saturate(1.1);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .vsGlass{background:rgba(11,37,69,.92)}
+  .vsGlassLight{background:rgba(255,255,255,.95)}
+}
+
+/* Keyboard focus: one consistent ring site-wide. :where() keeps
+   specificity at zero, so every existing focus style still wins. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--vs-bright);
+  outline-offset:3px;
+}
+
+/* ---------- Homepage 3D atmosphere ---------- */
+
+/* Static fallback that is always present (mobile, reduced motion, no WebGL):
+   two faint halo rings drawn in CSS, no JavaScript. */
+.heroV2:before{
+  content:"";
+  position:absolute;
+  right:-14%;
+  top:50%;
+  width:min(980px,78vw);
+  aspect-ratio:1;
+  transform:translateY(-50%);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(circle,transparent 61%,rgba(32,196,232,.16) 61.4%,transparent 62.2%),
+    radial-gradient(circle,transparent 74%,rgba(198,166,107,.14) 74.3%,transparent 75%),
+    radial-gradient(circle,transparent 88%,rgba(40,125,235,.12) 88.3%,transparent 89%);
+}
+
+.heroV3d{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 1.4s ease;
+}
+.heroV3d.ready{opacity:1}
+.heroV3dCanvas,.heroV3dCanvas>div{position:absolute;inset:0;width:100%;height:100%}
+
+/* The WebGL rings replace the CSS fallback rings once they are showing. */
+.heroV2:has(.heroV3d.ready):before{opacity:0;transition:opacity 1.2s ease}
+
+@media (prefers-reduced-motion:reduce){
+  .heroV3d{display:none}
+}
+
+/* ---------- Tilt cards ---------- */
+
+.vsTilt{perspective:1100px}
+.vsTiltInner{
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .6s var(--vs-ease-out);
+  will-change:transform;
+}
+.vsTilt[data-tilt="on"] .vsTiltInner{transition:transform .12s linear}
+@media (hover:none),(prefers-reduced-motion:reduce){
+  .vsTiltInner{transform:none!important;will-change:auto}
+}

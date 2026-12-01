@@ -11,6 +11,8 @@ import { HeroSearchBox } from '../components/HeroSearchBox';
 import { CompareGlance } from '../components/home/CompareGlance';
 import { JourneyShowcase } from '../components/home/JourneyShowcase';
 import { HeroCollage } from '../components/home/HeroCollage';
+import { Hero3DLoader } from '../components/home/Hero3DLoader';
+import { TiltCard } from '../components/home/TiltCard';
 import { DestinationsSection } from '../components/home/DestinationsSection';
 import { CollectionsSection } from '../components/home/CollectionsSection';
 import { PartnerCta } from '../components/home/PartnerCta';
@@ -63,6 +65,7 @@ export default async function Home() {
       ===================================================== */}
 
       <section className="heroV2">
+        <Hero3DLoader />
         <div className="heroV2Inner">
           <HeroSearchBox
             venues={venues.map(({ id, name, destination, state }) => ({
@@ -121,14 +124,15 @@ export default async function Home() {
           ) : (
             <div className="venueGrid">
               {featuredVenues.map((v) => (
-                <VenueCard
-                  key={v.id}
-                  v={{
-                    ...toVenueSummary(v),
-                    slug: v.id,
-                    description: v.desc,
-                  }}
-                />
+                <TiltCard key={v.id}>
+                  <VenueCard
+                    v={{
+                      ...toVenueSummary(v),
+                      slug: v.id,
+                      description: v.desc,
+                    }}
+                  />
+                </TiltCard>
               ))}
             </div>
           )}

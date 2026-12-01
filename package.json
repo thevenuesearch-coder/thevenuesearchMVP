@@ -11,6 +11,7 @@
     "seed:features": "node scripts/seed-venue-features.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
     "framer-motion": "latest",
@@ -19,13 +20,15 @@
     "razorpay": "^2.9.8",
     "react": "latest",
     "react-dom": "latest",
-    "resend": "^6.28.1"
+    "resend": "^6.28.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "latest",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "^0.187.0",
     "typescript": "latest"
   }
 }
