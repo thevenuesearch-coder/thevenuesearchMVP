@@ -10,10 +10,15 @@
 .tableRoot {
   min-width: 0;
   max-width: 100%;
-  --label-w: 180px;
-  --col-min: 240px;
+  /* Venue column + one width per kind of feature column. */
+  --venue-w: 280px;
+  --w-check: 150px;
+  --w-stat: 150px;
+  --w-text: 190px;
+  --w-rich: 250px;
   --accent: rgba(40, 185, 211, 0.1);
   --accent-line: rgba(40, 185, 211, 0.35);
+  --line-strong: rgba(15, 16, 24, 0.2);
 }
 
 /* ---------- Intro ---------- */
@@ -89,7 +94,13 @@
 
 .table {
   width: 100%;
-  min-width: calc(var(--label-w) + var(--cols) * var(--col-min));
+  /* Never squash a feature column below its width; the scroller scrolls
+     sideways instead. Wider screens stretch the columns to fill. */
+  min-width: calc(
+    var(--venue-w) + var(--n-check) * var(--w-check) +
+      var(--n-stat) * var(--w-stat) + var(--n-text) * var(--w-text) +
+      var(--n-rich) * var(--w-rich)
+  );
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -99,6 +110,26 @@
   color: var(--ink);
 }
 
+.colVenue {
+  width: var(--venue-w);
+}
+
+.col[data-size='check'] {
+  width: var(--w-check);
+}
+
+.col[data-size='stat'] {
+  width: var(--w-stat);
+}
+
+.col[data-size='text'] {
+  width: var(--w-text);
+}
+
+.col[data-size='rich'] {
+  width: var(--w-rich);
+}
+
 .table th,
 .table td {
   text-align: left;
@@ -106,14 +137,14 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header (group row + feature row) ---------- */
 
 .corner {
   position: sticky;
   left: 0;
-  z-index: 3;
-  width: var(--label-w);
-  padding: 24px 20px;
+  z-index: 4;
+  width: var(--venue-w);
+  padding: 20px;
   background: var(--paper);
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -136,18 +167,60 @@
   font-weight: 400;
 }
 
-.venueHead {
-  padding: 22px 20px 24px;
-  background: var(--white);
+/* Section headings: Venue Overview / Amenities / Services ... */
+.groupHead {
+  padding: 12px 16px;
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line-strong);
+  color: var(--ink);
   font-weight: 400;
 }
 
-.venueHead + .venueHead {
-  border-left: 1px solid var(--line);
+/* Stays in view, beside the sticky venue column, while scrolling sideways. */
+.groupLabel {
+  position: sticky;
+  left: calc(var(--venue-w) + 16px);
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
-.venueHead > * {
+.featureHead {
+  padding: 12px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.featureHead[data-start] {
+  border-left-color: var(--line-strong);
+}
+
+/* ---------- Venue rows ---------- */
+
+.venueCell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: var(--venue-w);
+  padding: 16px 20px;
+  background: inherit;
+  border-right: 1px solid var(--line);
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.venueCell > * {
   display: block;
 }
 
@@ -198,6 +271,13 @@
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
+/* Larger invisible hit area so the small button is easy to tap. */
+.removeBtn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
 .removeBtn:hover,
 .removeBtn:focus-visible {
   transform: scale(1.08);
@@ -205,15 +285,13 @@
 }
 
 .name {
-  margin-top: 16px;
-  /* Reserve two lines so every column's header is the same height. */
-  min-height: calc(1.25em * 2);
+  margin-top: 14px;
   display: -webkit-box !important;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -221,22 +299,25 @@
 
 .location {
   display: flex !important;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
-  min-height: 22px;
   margin-top: 8px;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.35;
+}
+
+.location:empty {
+  display: none !important;
 }
 
 .location > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .icon {
   flex: none;
+  margin-top: 2px;
   color: var(--cyan);
 }
 
@@ -245,8 +326,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  min-height: 32px;
   margin-top: 10px;
+}
+
+.metaRow:empty {
+  display: none !important;
 }
 
 .rating {
@@ -272,8 +356,8 @@
   justify-content: center;
   gap: 6px;
   width: 100%;
-  margin-top: 16px;
-  padding: 12px 16px;
+  margin-top: 14px;
+  padding: 11px 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
@@ -300,95 +384,45 @@
   font-weight: 500;
 }
 
-/* ---------- Body rows ---------- */
-
-.rowHead {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  width: var(--label-w);
-  padding: 22px 20px;
-  background: inherit;
-  border-right: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
+/* ---------- Feature cells ---------- */
 
 .table td {
-  padding: 22px 20px;
-}
-
-.table td + td {
+  padding: 18px 16px;
   border-left: 1px solid var(--line);
+  vertical-align: middle;
 }
 
-.table tbody tr + tr > * {
-  border-top: 1px solid var(--line);
+.table td[data-start] {
+  border-left-color: var(--line-strong);
+}
+
+/* Amenity / service columns hold a single check: keep them tidy. */
+.table td[data-size='check'] {
+  padding-left: 14px;
+  padding-right: 10px;
 }
 
 .table tbody tr {
   background: var(--white);
 }
 
-/* Section headers: Venue Overview / Amenities / Services ... */
-.table tbody tr.groupRow,
-.table tbody tr.groupRow:hover {
-  background: var(--paper);
-}
-
-.groupRow th {
-  padding: 12px 20px;
+.table tbody tr + tr > * {
   border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  color: var(--ink);
-}
-
-/* Stays in view while the table scrolls sideways on small screens. */
-.groupLabel {
-  position: sticky;
-  left: 20px;
-  display: inline-block;
-  font-family: var(--serif);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-/* Amenity / service rows hold a single check: keep them short. */
-.table tbody tr.rowCompact .rowHead,
-.table tbody tr.rowCompact td {
-  padding-top: 13px;
-  padding-bottom: 13px;
-}
-
-.rowCompact .rowHead {
-  font-size: 11px;
 }
 
 .table tbody tr:hover {
   background: #f1f8fa;
 }
 
-/* Current venue: tinted column with an accent edge */
-.table [data-current='true'] {
+/* Current venue: tinted row with an accent edge */
+.table tbody tr[data-current='true'] > * {
   background-image: linear-gradient(var(--accent), var(--accent));
+  border-top: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--accent-line);
 }
 
-.venueHead[data-current='true'] {
-  box-shadow: inset 0 4px 0 var(--cyan);
-}
-
-.table td[data-current='true'] {
-  border-left-color: var(--accent-line);
-  border-right: 1px solid var(--accent-line);
-}
-
-.venueHead[data-current='true'] {
-  border-right: 1px solid var(--accent-line);
-  border-left-color: var(--accent-line);
+.table tbody tr[data-current='true'] > .venueCell {
+  box-shadow: inset 4px 0 0 var(--cyan);
 }
 
 /* ---------- Cell content ---------- */
@@ -522,18 +556,31 @@
 }
 
 /* ---------- Tablet / mobile ---------- */
+/* Same structure at every size: venues are rows, features are columns.
+   Only the sizes shrink; the venue column stays pinned while the feature
+   columns scroll sideways, and the page scrolls down through the venues. */
 
 @media (max-width: 1000px) {
   .tableRoot {
-    --label-w: 150px;
-    --col-min: 230px;
+    --venue-w: 230px;
+    --w-check: 140px;
+    --w-stat: 140px;
+    --w-text: 170px;
+    --w-rich: 230px;
+  }
+
+  .name {
+    font-size: 17px;
   }
 }
 
 @media (max-width: 700px) {
   .tableRoot {
-    --label-w: 116px;
-    --col-min: 200px;
+    --venue-w: 150px;
+    --w-check: 124px;
+    --w-stat: 124px;
+    --w-text: 156px;
+    --w-rich: 210px;
   }
 
   .intro {
@@ -549,10 +596,17 @@
   }
 
   .corner,
-  .rowHead {
-    padding: 14px 12px;
-    /* Edge shadow so the sticky column reads as floating over scrolled content */
+  .venueCell {
+    /* Edge shadow so the pinned column reads as floating over scrolled content */
     box-shadow: 8px 0 14px -10px rgba(15, 16, 24, 0.3);
+  }
+
+  .table tbody tr[data-current='true'] > .venueCell {
+    box-shadow: inset 4px 0 0 var(--cyan), 8px 0 14px -10px rgba(15, 16, 24, 0.3);
+  }
+
+  .corner {
+    padding: 12px;
   }
 
   .cornerTitle {
@@ -563,37 +617,80 @@
     display: none;
   }
 
-  .rowHead {
+  .groupHead {
+    padding: 10px 12px;
+  }
+
+  .groupLabel {
+    left: calc(var(--venue-w) + 12px);
+    font-size: 14px;
+  }
+
+  .featureHead {
+    padding: 10px 12px;
     font-size: 10px;
     letter-spacing: 0.04em;
     overflow-wrap: break-word;
   }
 
-  .venueHead {
-    padding: 16px 14px 18px;
+  .venueCell {
+    padding: 12px;
   }
 
-  .table td {
-    padding: 16px 14px;
+  .media {
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
   }
 
-  .groupRow th {
-    padding: 10px 12px;
+  .badge {
+    top: 6px;
+    left: 6px;
+    padding: 3px 7px;
+    font-size: 8.5px;
   }
 
-  .groupLabel {
-    left: 12px;
-    font-size: 14px;
-  }
-
-  .table tbody tr.rowCompact .rowHead,
-  .table tbody tr.rowCompact td {
-    padding-top: 11px;
-    padding-bottom: 11px;
+  .removeBtn {
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
   }
 
   .name {
-    font-size: 17px;
+    margin-top: 10px;
+    font-size: 14.5px;
+  }
+
+  .location {
+    margin-top: 6px;
+    font-size: 11.5px;
+  }
+
+  .metaRow {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .rating {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .button,
+  .viewing {
+    margin-top: 10px;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .table td {
+    padding: 14px 12px;
+  }
+
+  .table td[data-size='check'] {
+    padding-left: 10px;
+    padding-right: 8px;
   }
 
   .stat {

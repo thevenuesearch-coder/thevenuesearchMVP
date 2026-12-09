@@ -1,10 +1,11 @@
-import { Fragment, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 
 import { imgProps } from '../../lib/image';
 import {
   COMPARE_GROUP_LABELS,
   type CompareCell,
+  type CompareGroup,
   type CompareModel,
   type CompareVariant,
 } from '../../lib/compare/types';
@@ -130,6 +131,14 @@ function Cell({
   );
 }
 
+/* Column width class: how much horizontal room a feature's values need. */
+type ColSize = 'check' | 'stat' | 'text' | 'rich';
+
+function colSize(variant: CompareVariant): ColSize {
+  if (variant === 'chips' || variant === 'lines') return 'rich';
+  return variant;
+}
+
 export function CompareTable({
   model,
   removeHref,
@@ -141,44 +150,118 @@ export function CompareTable({
   const { venues, rows } = model;
   const [current, ...others] = venues;
 
+  /*
+   * Orientation: ONE ROW PER VENUE, ONE COLUMN PER FEATURE. The data model
+   * is unchanged (`rows[i].cells[j]` is feature i for venue j); this view
+   * simply reads it transposed. Features are already ordered by group, so
+   * consecutive columns that share a group get one spanning group heading.
+   */
+  const groups: { group: CompareGroup; count: number }[] = [];
+  rows.forEach((row) => {
+    const last = groups[groups.length - 1];
+    if (last && last.group === row.group) last.count += 1;
+    else groups.push({ group: row.group, count: 1 });
+  });
+
+  /* First column of each group gets a stronger divider. */
+  const groupStart = new Set<number>();
+  {
+    let at = 0;
+    groups.forEach((g) => {
+      groupStart.add(at);
+      at += g.count;
+    });
+  }
+
+  /* Per-size column counts drive the table's minimum width in CSS. */
+  const counts: Record<ColSize, number> = { check: 0, stat: 0, text: 0, rich: 0 };
+  rows.forEach((row) => {
+    counts[colSize(row.variant)] += 1;
+  });
+
+  const tableVars = {
+    '--n-check': counts.check,
+    '--n-stat': counts.stat,
+    '--n-text': counts.text,
+    '--n-rich': counts.rich,
+  } as CSSProperties;
+
   return (
     <div className={styles.tableRoot}>
       <div className={styles.card}>
         <p className={styles.hint} aria-hidden="true">
-          Swipe sideways to compare →
+          Swipe sideways to see more features →
         </p>
 
         <div
           className={styles.scroller}
           role="region"
-          aria-label="Venue comparison table. Scroll sideways on small screens."
+          aria-label="Venue comparison table. Venues are rows and features are columns. Scroll sideways to see more features."
           tabIndex={0}
         >
-          <table
-            className={styles.table}
-            style={{ '--cols': venues.length } as CSSProperties}
-          >
+          <table className={styles.table} style={tableVars}>
             <caption className={styles.srOnly}>
               {current.name} compared with {others.length} similar{' '}
-              {others.length === 1 ? 'venue' : 'venues'}
+              {others.length === 1 ? 'venue' : 'venues'}. Each row is a venue
+              and each column is a feature.
             </caption>
+
+            <colgroup>
+              <col className={styles.colVenue} />
+              {rows.map((row) => (
+                <col
+                  key={row.key}
+                  className={styles.col}
+                  data-size={colSize(row.variant)}
+                />
+              ))}
+            </colgroup>
 
             <thead>
               <tr>
-                <th scope="col" className={styles.corner}>
-                  <span className={styles.cornerTitle}>At a glance</span>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className={styles.corner}
+                >
+                  <span className={styles.cornerTitle}>Venue</span>
                   <span className={styles.cornerSub}>
                     {venues.length} venues, side by side
                   </span>
                 </th>
 
-                {venues.map((venue) => (
+                {groups.map((g, index) => (
                   <th
-                    key={venue.id}
-                    scope="col"
-                    className={styles.venueHead}
-                    data-current={venue.isCurrent}
+                    key={`${g.group}-${index}`}
+                    scope="colgroup"
+                    colSpan={g.count}
+                    className={styles.groupHead}
                   >
+                    <span className={styles.groupLabel}>
+                      {COMPARE_GROUP_LABELS[g.group]}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+
+              <tr>
+                {rows.map((row, index) => (
+                  <th
+                    key={row.key}
+                    scope="col"
+                    className={styles.featureHead}
+                    data-start={groupStart.has(index) || undefined}
+                  >
+                    {row.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody>
+              {venues.map((venue, venueIndex) => (
+                <tr key={venue.id} data-current={venue.isCurrent}>
+                  <th scope="row" className={styles.venueCell}>
                     <div className={styles.media}>
                       {venue.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -186,7 +269,7 @@ export function CompareTable({
                           {...imgProps(venue.image, venue.name, {
                             width: 480,
                             height: 300,
-                            sizes: '(max-width: 700px) 210px, 300px',
+                            sizes: '(max-width: 700px) 150px, 280px',
                           })}
                           className={styles.image}
                         />
@@ -247,42 +330,17 @@ export function CompareTable({
                       </Link>
                     )}
                   </th>
-                ))}
-              </tr>
-            </thead>
 
-            <tbody>
-              {rows.map((row, index) => (
-                <Fragment key={row.key}>
-                  {(index === 0 || rows[index - 1].group !== row.group) && (
-                    <tr className={styles.groupRow}>
-                      <th scope="colgroup" colSpan={venues.length + 1}>
-                        <span className={styles.groupLabel}>
-                          {COMPARE_GROUP_LABELS[row.group]}
-                        </span>
-                      </th>
-                    </tr>
-                  )}
-
-                  <tr
-                    className={
-                      row.variant === 'check' ? styles.rowCompact : undefined
-                    }
-                  >
-                    <th scope="row" className={styles.rowHead}>
-                      {row.label}
-                    </th>
-
-                    {row.cells.map((cell, cellIndex) => (
-                      <td
-                        key={venues[cellIndex].id}
-                        data-current={venues[cellIndex].isCurrent}
-                      >
-                        <Cell value={cell} variant={row.variant} />
-                      </td>
-                    ))}
-                  </tr>
-                </Fragment>
+                  {rows.map((row, index) => (
+                    <td
+                      key={row.key}
+                      data-start={groupStart.has(index) || undefined}
+                      data-size={colSize(row.variant)}
+                    >
+                      <Cell value={row.cells[venueIndex]} variant={row.variant} />
+                    </td>
+                  ))}
+                </tr>
               ))}
             </tbody>
           </table>
