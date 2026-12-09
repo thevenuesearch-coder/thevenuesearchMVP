@@ -356,3 +356,47 @@
 /* Accessibility: secondary text at 4.5:1 contrast on the ivory page and white cards (was 4.1 and 3.1). */
 .formIntro p,.centerIntro p{color:#5f5a55}
 .verifiedLabel{color:#5d6b7e}
+.panelText .panelCount{font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7fd8ee}
+
+/* ---------- Venue profile sections ---------- */
+.vp{display:grid;gap:56px;padding:20px 0 40px}
+.vp-sec h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:6px 0 20px;color:var(--vs-ink)}
+.vp-kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--vs-royal);font-weight:600}
+.vp-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.vp-card{background:#fff;border:1px solid rgba(10,24,48,.09);border-radius:14px;padding:22px 24px;display:grid;gap:12px;box-shadow:0 1px 2px rgba(7,27,53,.04)}
+.vp-card h3{font-size:15px;margin:0;color:var(--vs-ink)}
+.vp-card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.vp-card li{position:relative;padding-left:18px;font-size:15px;color:var(--vs-ink)}
+.vp-card li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--vs-gold)}
+.vp-card li small{color:var(--vs-muted)}
+.vp-card p{margin:0;font-size:15px;line-height:1.6;color:var(--vs-ink)}
+.vp-na{color:var(--vs-muted)!important}
+.vp-map{width:100%;height:320px;border:0;border-radius:10px;background:var(--vs-cream)}
+.vp-faq{display:grid;gap:10px}
+.vp-faq details{background:#fff;border:1px solid rgba(10,24,48,.09);border-radius:12px;padding:16px 20px}
+.vp-faq summary{cursor:pointer;font-weight:600;color:var(--vs-ink);min-height:24px}
+.vp-faq summary:focus-visible,.vp-cta:focus-visible{outline:2px solid var(--vs-cyan);outline-offset:3px}
+.vp-faq p{margin:12px 0 0;color:var(--vs-muted);line-height:1.6}
+.vp-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--vs-royal);color:var(--vs-royal);font-weight:600;text-decoration:none;width:fit-content;transition:transform .25s ease,background .25s ease,color .25s ease}
+.vp-cta:hover{background:var(--vs-royal);color:#fff;transform:translateY(-2px)}
+.vp-final{background:linear-gradient(135deg,var(--vs-navy),var(--vs-midnight));color:#fff;border-radius:20px;padding:clamp(28px,5vw,56px);display:grid;gap:14px;justify-items:start}
+.vp-final h2{color:#fff;margin:0}
+.vp-final p{color:#C9D6EA;max-width:56ch;margin:0}
+.vp-cta-solid{background:var(--vs-cyan);border-color:var(--vs-cyan);color:var(--vs-navy)}
+.vp-cta-solid:hover{background:#fff;color:var(--vs-navy)}
+@media (prefers-reduced-motion:reduce){.vp-cta{transition:none}.vp-cta:hover{transform:none}}
+
+/* ---------- Hero 3D gold frame (decorative) ---------- */
+.heroGold{position:absolute;z-index:1;right:max(2vw,0px);top:50%;width:min(46vw,640px);aspect-ratio:1;transform:translateY(-50%);pointer-events:none;opacity:.55;
+  background:radial-gradient(closest-side,rgba(198,166,107,.16),transparent 70%)}
+.heroGold canvas{width:100%!important;height:100%!important}
+@media (max-width:899px){.heroGold{display:none}}
+
+/* ---------- Pointer tilt + depth shadow (set by TiltInit, desktop mouse only) ---------- */
+[data-tilt]{--tilt-x:0deg;--tilt-y:0deg;transform:perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s ease;will-change:transform}
+[data-tilt]:hover{box-shadow:0 28px 50px -22px rgba(7,27,53,.55)}
+@media (prefers-reduced-motion:reduce){
+  [data-tilt]{transform:none!important;transition:none;will-change:auto}
+  .dmCard img,.panelLink img{transition:none}
+  .dmCard:hover img,.panelLink:hover img{transform:none}
+}

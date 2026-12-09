@@ -20,6 +20,8 @@ import {
   pageMetadata,
   socialImage,
 } from '../../../lib/seo';
+import { VenueProfile } from '../../../components/venue/VenueProfile';
+import { fetchPublishedFeatures, withBundledFallback } from '../../../lib/compare/get-comparison';
 import { VenuePageClient } from '../../../components/VenuePageClient';
 import { CompareSimilarVenues } from '../../../components/compare/CompareSimilarVenues';
 import { getComparison } from '../../../lib/compare/get-comparison';
@@ -144,6 +146,11 @@ export default async function VenuePage({
     ? await getComparison(venue, allVenues)
     : null;
 
+  const featureMap = venue
+    ? withBundledFallback([venue], await fetchPublishedFeatures([venue.dbId]))
+    : {};
+  const venueFeatures = venue ? featureMap[venue.dbId] ?? [] : [];
+
   return (
     <>
       {venue && (
@@ -194,7 +201,14 @@ export default async function VenuePage({
               }
             : undefined
         }
-        comparison={<CompareSimilarVenues model={comparison} />}
+        comparison={
+          <>
+            {venue && (
+              <VenueProfile venue={venue} features={venueFeatures} location={location} />
+            )}
+            <CompareSimilarVenues model={comparison} />
+          </>
+        }
       />
     </>
   );

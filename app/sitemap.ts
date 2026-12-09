@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { fetchVenuesResultServer } from '../lib/venues';
 import { MIN_VENUES_TO_INDEX, buildDestinations } from '../lib/destinations';
+import { COLLECTION_GROUPS, MIN_COLLECTION_VENUES_TO_INDEX } from '../lib/collection-groups';
 
 /*
  * Generated per request (from the cached venue list, so this is cheap)
@@ -130,9 +131,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
+  const collectionEntries: MetadataRoute.Sitemap = COLLECTION_GROUPS.filter(
+    (g) =>
+      venues.filter((v) => g.match({ type: v.type || '', tags: v.tags || [] })).length >=
+      MIN_COLLECTION_VENUES_TO_INDEX,
+  ).map((g) => ({
+    url: `${BASE_URL}/collections/${g.slug}`,
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
+
   return [
     ...staticEntries,
     ...destinationEntries,
+    ...collectionEntries,
     ...venueEntries,
   ];
 }

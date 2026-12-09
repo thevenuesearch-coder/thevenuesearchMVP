@@ -2,19 +2,9 @@ import Link from 'next/link';
 import { imgProps, isOptimizable } from '../../lib/image';
 import { Reveal } from '../collections/Reveal';
 import { SectionHead } from './SectionHead';
+import { COLLECTION_GROUPS, MIN_COLLECTION_VENUES } from '../../lib/collection-groups';
 
 type V = { id: string; name: string; type: string; tags: string[]; image: string };
-
-const GROUPS: { title: string; blurb: string; match: (v: V) => boolean }[] = [
-  { title: 'Luxury Palaces', blurb: 'For a royal celebration', match: (v) => /palace/i.test(v.type) },
-  { title: 'Heritage Hotels', blurb: 'Timeless elegance', match: (v) => /heritage/i.test(v.type) },
-  { title: 'Beachfront Venues', blurb: 'Sun, sand and unforgettable vows', match: (v) => /beach/i.test(v.type) },
-  {
-    title: 'Hill Resorts',
-    blurb: 'Serene mountain escapes',
-    match: (v) => /hill/i.test(v.type) || v.tags.some((t) => /himalayan/i.test(t)),
-  },
-];
 
 /*
  * Collections — hover/focus-expanding panels (CSS only). Each panel is
@@ -22,9 +12,12 @@ const GROUPS: { title: string; blurb: string; match: (v: V) => boolean }[] = [
  * On touch screens the panels stack as full-width tiles.
  */
 export function CollectionsSection({ venues }: { venues: V[] }) {
-  const panels = GROUPS.flatMap((g) => {
-    const pick = venues.find((v) => g.match(v) && isOptimizable(v.image));
-    return pick ? [{ ...g, venue: pick }] : [];
+  const panels = COLLECTION_GROUPS.flatMap((g) => {
+    const members = venues.filter((v) => g.match(v));
+    const pick = members.find((v) => isOptimizable(v.image));
+    return pick && members.length >= MIN_COLLECTION_VENUES
+      ? [{ ...g, venue: pick, count: members.length }]
+      : [];
   });
 
   if (panels.length < 2) return null;
@@ -47,8 +40,8 @@ export function CollectionsSection({ venues }: { venues: V[] }) {
         <Reveal delay={0.08}>
           <ul className="panels">
             {panels.map((p, i) => (
-              <li key={p.title} className="panel">
-                <Link className="panelLink" data-cursor="view" href="/collections">
+              <li key={p.slug} className="panel">
+                <Link className="panelLink" data-tilt data-cursor="view" href={`/collections/${p.slug}`}>
                   <img
                     {...imgProps(p.venue.image, p.venue.name, {
                       width: 900,
@@ -60,6 +53,7 @@ export function CollectionsSection({ venues }: { venues: V[] }) {
                   <span className="panelNum">0{i + 1}</span>
                   <span className="panelText">
                     <strong>{p.title}</strong>
+                    <em className="panelCount">{p.count} venues</em>
                     <small>{p.blurb}</small>
                     <span className="panelGo">View collection <i aria-hidden="true">→</i></span>
                   </span>

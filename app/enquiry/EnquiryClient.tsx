@@ -22,6 +22,7 @@ type FormData = {
   guestCount: string;
   budget: string;
   notes: string;
+  flexibleDate: boolean;
 };
 
 const initialForm: FormData = {
@@ -33,6 +34,7 @@ const initialForm: FormData = {
   guestCount: '',
   budget: '',
   notes: '',
+  flexibleDate: false,
 };
 
 export default function EnquiryClient({
@@ -107,9 +109,18 @@ export default function EnquiryClient({
     loadUser();
   }, []);
 
+  /* WhatsApp is shown only when a business number is configured. */
+  const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/\D/g, '');
+  const whatsappHref =
+    waNumber && venue
+      ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
+          `Hi, I would like to enquire about ${venue.name} for my wedding.`
+        )}`
+      : '';
+
   function updateField(
     field: keyof FormData,
-    value: string
+    value: string | boolean
   ) {
     setForm((current) => ({
       ...current,
@@ -138,49 +149,26 @@ export default function EnquiryClient({
       return;
     }
 
-    if (!form.email.trim()) {
-      setError(
-        'Please enter your email address.'
-      );
-      return;
-    }
-
     if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-        form.email.trim()
-      )
+      form.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
     ) {
-      setError(
-        'Please enter a valid email address.'
-      );
+      setError('Please enter a valid email address or leave it blank.');
       return;
     }
 
-    if (!form.mobile.trim()) {
-      setError(
-        'Please enter your mobile number.'
-      );
+    if (form.mobile.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid 10 digit mobile number.');
       return;
     }
 
     if (!form.eventDate) {
-      setError(
-        'Please select your event date.'
-      );
+      setError('Please select your event date.');
       return;
     }
 
     if (!form.guestCount) {
-      setError(
-        'Please enter the number of guests.'
-      );
-      return;
-    }
-
-    if (!form.budget) {
-      setError(
-        'Please select your estimated budget.'
-      );
+      setError('Please enter the number of guests.');
       return;
     }
 
@@ -230,6 +218,9 @@ export default function EnquiryClient({
 
             notes:
               form.notes.trim(),
+
+            flexibleDate:
+              form.flexibleDate,
 
             mode: 'enquiry',
           }),
@@ -367,9 +358,10 @@ export default function EnquiryClient({
           )}
 
           <p className="success-note">
-            Our Venue Search team will review
-            your requirements and contact you
-            using the details provided.
+            Thank you for your interest! Our team will
+            contact you shortly to help you find the
+            right wedding venue. We will reach you on
+            the mobile number you shared.
           </p>
 
           <div className="success-actions">
@@ -653,7 +645,7 @@ export default function EnquiryClient({
               </h2>
 
               <p>
-                Fields marked with * are required.
+                Name, mobile, date and guests are required. Everything else is optional.
               </p>
 
             </div>
@@ -685,10 +677,10 @@ export default function EnquiryClient({
               <div className="field">
 
                 <label htmlFor="enquiry-email">
-                  Email Address *
+                  Email Address (optional)
                 </label>
 
-                <input id="enquiry-email" name="email" aria-required="true" autoComplete="email"
+                <input id="enquiry-email" name="email" autoComplete="email"
                   type="email"
                   value={form.email}
                   onChange={(e) =>
@@ -710,7 +702,7 @@ export default function EnquiryClient({
                 </label>
 
                 <input id="enquiry-mobile" name="mobile" aria-required="true" autoComplete="tel"
-                  type="tel"
+                  type="tel" inputMode="tel"
                   value={form.mobile}
                   onChange={(e) =>
                     updateField(
@@ -745,16 +737,28 @@ export default function EnquiryClient({
                   }
                 />
 
+              
+                <label className="flex-date">
+                  <input
+                    type="checkbox"
+                    checked={form.flexibleDate}
+                    onChange={(e) =>
+                      updateField('flexibleDate', e.target.checked)
+                    }
+                  />
+                  <span>My dates are flexible</span>
+                </label>
+
               </div>
 
 
               <div className="field">
 
                 <label htmlFor="enquiry-eventType">
-                  Event Type *
+                  Event Type (optional)
                 </label>
 
-                <select id="enquiry-eventType" name="eventType" aria-required="true"
+                <select id="enquiry-eventType" name="eventType"
                   value={form.eventType}
                   onChange={(e) =>
                     updateField(
@@ -824,10 +828,10 @@ export default function EnquiryClient({
               <div className="field">
 
                 <label htmlFor="enquiry-budget">
-                  Estimated Budget *
+                  Estimated Budget (optional)
                 </label>
 
-                <select id="enquiry-budget" name="budget" aria-required="true"
+                <select id="enquiry-budget" name="budget"
                   value={form.budget}
                   onChange={(e) =>
                     updateField(
@@ -895,6 +899,17 @@ export default function EnquiryClient({
               </div>
             )}
 
+
+            {whatsappHref && (
+              <a
+                className="wa-link"
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Prefer WhatsApp? Message our team
+              </a>
+            )}
 
             <button
               type="submit"
@@ -1278,6 +1293,32 @@ export default function EnquiryClient({
           to {
             transform: rotate(360deg);
           }
+        }
+
+        .flex-date {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 8px;
+          font-size: 13px;
+          cursor: pointer;
+        }
+
+        .flex-date input {
+          width: 18px;
+          height: 18px;
+          accent-color: #25b9d8;
+        }
+
+        .wa-link {
+          display: block;
+          text-align: center;
+          margin: 0 0 14px;
+          padding: 14px;
+          border: 1px solid #1fa855;
+          color: #1fa855;
+          font-weight: 600;
+          text-decoration: none;
         }
 
         .secure {

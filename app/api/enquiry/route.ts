@@ -100,9 +100,12 @@ export async function POST(
       body.budget
     );
 
-    const notes = clean(
-      body.notes
-    );
+    const notes = [
+      clean(body.notes),
+      body.flexibleDate === true ? 'Flexible on event date.' : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     /*
      * ==========================================
@@ -192,7 +195,6 @@ export async function POST(
 
     if (
       !fullName ||
-      !email ||
       !mobile
     ) {
       return NextResponse.json(
@@ -266,7 +268,7 @@ export async function POST(
     const emailRegex =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailRegex.test(email)) {
+    if (email && !emailRegex.test(email)) {
       return NextResponse.json(
         {
           error:
@@ -423,7 +425,8 @@ export async function POST(
       } = await admin
         .from('enquiries')
         .select('id')
-        .eq('email', email)
+        /* email is optional: fall back to mobile for the 24h duplicate check */
+        .eq(email ? 'email' : 'mobile', email || mobile)
         .eq('event_date', eventDate)
         .eq(
           'venue_id',
@@ -480,8 +483,7 @@ export async function POST(
             fullName,
 
           email:
-            email,
-
+            email || null,
           mobile:
             mobile,
 
@@ -643,10 +645,7 @@ export async function POST(
         fullName,
       ],
 
-      [
-        'Email',
-        email,
-      ],
+      ['Email', email || '—'],
 
       [
         'Mobile',
@@ -969,7 +968,7 @@ export async function POST(
               ADMIN_EMAIL,
             ],
 
-            reply_to: email,
+            ...(email ? { reply_to: email } : {}),
 
             subject:
               `New ${bookingTypeLabel} enquiry — ${venueName}${

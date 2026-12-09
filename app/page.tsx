@@ -10,6 +10,8 @@ import { VenueCard } from '../components/VenueCard';
 import { HeroSearchBox } from '../components/HeroSearchBox';
 import { CompareGlance } from '../components/home/CompareGlance';
 import { JourneyShowcase } from '../components/home/JourneyShowcase';
+import { TiltInit } from '../components/home/TiltInit';
+import { HeroGoldFrame } from '../components/home/HeroGoldFrame';
 import { HeroCollage } from '../components/home/HeroCollage';
 import { DestinationsSection } from '../components/home/DestinationsSection';
 import { CollectionsSection } from '../components/home/CollectionsSection';
@@ -57,12 +59,14 @@ export default async function Home() {
 
   return (
     <main id="main-content">
+      <TiltInit />
       <MotionRoot>
       {/* =====================================================
           HERO
       ===================================================== */}
 
       <section className="heroV2">
+        <HeroGoldFrame />
         <div className="heroV2Inner">
           <HeroSearchBox
             venues={venues.map(({ id, name, destination, state }) => ({

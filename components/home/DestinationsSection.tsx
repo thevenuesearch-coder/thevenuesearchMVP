@@ -4,12 +4,15 @@ import { MIN_VENUES_TO_INDEX, slugify } from '../../lib/destinations';
 import { Reveal } from '../collections/Reveal';
 import { SectionHead } from './SectionHead';
 
+/* Display priority only; a city appears only if published venues exist there. */
+const PRIORITY = ['Hyderabad', 'Udaipur', 'Jaipur', 'Goa', 'Mysuru', 'Kochi', 'Kumarakom'];
+
 type V = { id: string; name: string; destination: string; state: string; image: string };
 
 /*
  * Destinations — an asymmetric editorial mosaic. Built only from published
  * venue records: one tile per city, photographed with a real venue there.
- * No counts, no invented captions; the small label is the venue's state.
+ * Counts are calculated from published records, never hard-coded.
  */
 export function DestinationsSection({ venues }: { venues: V[] }) {
   const groups = new Map<string, { state: string; image: string; alt: string; n: number }>();
@@ -27,7 +30,12 @@ export function DestinationsSection({ venues }: { venues: V[] }) {
   }
 
   const tiles = Array.from(groups.entries())
-    .sort((a, b) => b[1].n - a[1].n)
+    .sort((a, b) => {
+      const ra = PRIORITY.indexOf(a[0]);
+      const rb = PRIORITY.indexOf(b[0]);
+      if (ra !== -1 || rb !== -1) return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb);
+      return b[1].n - a[1].n;
+    })
     .slice(0, 5);
 
   if (tiles.length < 3) return null;
@@ -53,6 +61,7 @@ export function DestinationsSection({ venues }: { venues: V[] }) {
               <li key={city} className={`dm dm${i + 1}`}>
                 <Link
                   className="dmCard"
+                  data-tilt
                   data-cursor="view"
                   href={
                     g.n >= MIN_VENUES_TO_INDEX
@@ -70,7 +79,7 @@ export function DestinationsSection({ venues }: { venues: V[] }) {
                   <span className="dmShade" aria-hidden="true" />
                   <span className="dmNum">0{i + 1}</span>
                   <span className="dmText">
-                    <small>{g.state}</small>
+                    <small>{g.state} · {g.n} {g.n === 1 ? 'venue' : 'venues'}</small>
                     <strong>{city}</strong>
                     <span className="dmGo">Explore venues <i aria-hidden="true">→</i></span>
                   </span>

@@ -56,7 +56,6 @@ export async function Footer() {
         <nav aria-label="Partners">
           <b>Partners</b>
           <Link href="/for-venues">List your venue</Link>
-          <Link href="/planner" rel="nofollow">Planner workspace</Link>
         </nav>
 
         <div>

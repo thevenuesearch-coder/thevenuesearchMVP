@@ -72,7 +72,19 @@ function Cell({
   value: CompareCell;
   variant: CompareVariant;
 }) {
-  if (value === null) return null;
+  if (value === null) {
+    /* Missing is never a negative: checks/chips are verified features that have
+       not been verified yet; stats and text come from the venue's own record. */
+    const verifiedKind = variant === 'check' || variant === 'chips';
+    return (
+      <span
+        className={styles.missing}
+        data-kind={verifiedKind ? 'unverified' : 'unpublished'}
+      >
+        {verifiedKind ? 'Not yet verified' : 'Not published by the venue'}
+      </span>
+    );
+  }
 
   if (variant === 'check') {
     /* `true` = verified available; a string = verified, with a short detail. */
@@ -348,8 +360,10 @@ export function CompareTable({
       </div>
 
       <p className={styles.note}>
-        Only verified venue information is shown. Blank fields indicate that
-        a verified detail was not available.
+        Only verified venue information is shown. A tick or value means{' '}
+        <strong>Verified Information Available</strong>. &ldquo;Not published
+        by the venue&rdquo; and &ldquo;Not yet verified&rdquo; only mean we do
+        not have that detail yet, never that the venue lacks it.
       </p>
     </div>
   );

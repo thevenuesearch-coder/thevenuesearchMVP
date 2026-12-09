@@ -113,16 +113,16 @@ export function HeroSearchBox({ venues }: HeroSearchBoxProps) {
       </span>
 
       <h1>
-        Find the place
+        Find the perfect
         <br />
-        <em>your story</em>
+        <em>venue</em> for your
         <br />
-        deserves.
+        wedding.
       </h1>
 
       <p className="heroLead">
-        Verified destination wedding venues, transparent
-        decisions and a booking journey built around certainty.
+        Discover, compare, shortlist and hold exceptional
+        wedding venues across India.
       </p>
 
       {/* HERO SEARCH — same state, same URLs as before */}
